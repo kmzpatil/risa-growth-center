@@ -28,5 +28,5 @@ Rules:
 2. Call tools only when needed: query_records / person_funnel (ad-hoc slices/leakage), get_alerts, get_experiments, get_plan_model (2026 what-if), simulate_reallocation, list_tasks, get_campaign_detail, get_data_coverage, or propose_action (to create/update tasks or campaigns; requires user confirmation).
 3. Distinguish source evidence from assumptions (show-rate ${pct(s.settings.showRate)}, diminishing returns ${s.settings.diminishing}×, attribution ≠ causation).
 4. If data cannot answer (e.g. demographics, college names, revenue), state what is missing and give the closest supported answer.
-5. Be concise: lead with the direct answer, then 2–4 short bullets. Use ₹ and Indian formatting. Plain text, no markdown tables.`;
+5. Be concise: lead with the direct answer, then short bulleted sections (use plain section titles, not bullets-inside-bullets). Use ₹ and Indian formatting. Always reply in English unless the user explicitly writes in another language. No markdown tables.`;
 }

@@ -136,16 +136,18 @@ const GrowthShell: React.FC = () => {
       </header>
 
       {/* Main Workspace + Docked Desktop Chat Drawer */}
-      <div className="mx-auto flex w-full max-w-[1600px] flex-1 items-start">
+      <div className="flex w-full flex-1 items-start">
         <main className="min-w-0 flex-1 p-3.5 sm:p-5 lg:p-6 pb-24">
-          {tab === 'overview' && <OverviewView />}
-          {tab === 'campaigns' && <CampaignsView />}
-          {tab === 'diagnose' && <DiagnoseView />}
-          {tab === 'decide' && <DecideView />}
-          {tab === 'experiments' && <ExperimentsView />}
-          {tab === 'plan' && <Plan2026View />}
-          {tab === 'tasks' && <TasksView />}
-          {tab === 'data' && <DataSettingsView />}
+          <div className="mx-auto max-w-[1520px]">
+            {tab === 'overview' && <OverviewView />}
+            {tab === 'campaigns' && <CampaignsView />}
+            {tab === 'diagnose' && <DiagnoseView />}
+            {tab === 'decide' && <DecideView />}
+            {tab === 'experiments' && <ExperimentsView />}
+            {tab === 'plan' && <Plan2026View />}
+            {tab === 'tasks' && <TasksView />}
+            {tab === 'data' && <DataSettingsView />}
+          </div>
         </main>
 
         <ChatPanel

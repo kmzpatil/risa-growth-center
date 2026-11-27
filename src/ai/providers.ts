@@ -139,21 +139,20 @@ function buildGeminiGenerationConfig(model: string) {
 }
 
 const PREFERRED_ORDER = [
-  'gemini-2.5-flash',
-  'gemini-3.8-flash',
-  'gemini-2.5-flash-lite',
   'gemini-3.5-flash-lite',
-  'gemini-flash-latest',
   'gemini-flash-lite-latest',
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+  'gemini-3.7-flash',
+  'gemini-flash-latest',
+  'gemini-3.8-flash',
 ];
 
 function rankGeminiModels(available: string[], configuredModel?: string): string[] {
   const rank = (m: string) => {
     const idx = PREFERRED_ORDER.findIndex((p) => m === p || m.startsWith(p));
     if (idx >= 0) return idx;
-    if (m.includes('flash') && !m.includes('image') && !m.includes('tts') && !m.includes('audio')) {
-      return 50;
-    }
+    if (m.includes('flash')) return 50;
     return 100;
   };
 
@@ -162,6 +161,7 @@ function rankGeminiModels(available: string[], configuredModel?: string): string
       m.startsWith('gemini-') &&
       !m.includes('embedding') &&
       !m.includes('imagen') &&
+      !m.includes('image') &&
       !m.includes('veo') &&
       !m.includes('tts') &&
       !m.includes('audio') &&
@@ -182,7 +182,7 @@ function rankGeminiModels(available: string[], configuredModel?: string): string
   list.push(...sorted);
 
   if (!list.length) {
-    list.push('gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash');
+    list.push('gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-flash-latest');
   }
   return [...new Set(list)];
 }

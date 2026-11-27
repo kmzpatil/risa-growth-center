@@ -133,11 +133,34 @@ const FormattedAssistantText: React.FC<{ text: string }> = ({ text }) => {
 
   lines.forEach((rawLine, idx) => {
     const line = rawLine.trimEnd();
-    const bulletMatch = line.match(/^\s*[-*•]\s+(.*)$/);
-    if (bulletMatch) {
-      listItems.push(bulletMatch[1]);
+    const headingMatch = line.match(/^\s*#{1,4}\s+(.*)$/);
+    if (headingMatch) {
+      flushList(idx);
+      blocks.push(
+        <div key={`h-${idx}`} className="pt-2 pb-0.5 text-xs sm:text-sm font-semibold text-[#141413]">
+          {renderInline(headingMatch[1])}
+        </div>
+      );
       return;
     }
+
+    const bulletMatch = line.match(/^\s*[-*•]\s+(.*)$/);
+    if (bulletMatch) {
+      const content = bulletMatch[1].trim();
+      const isSectionLead = /^\*\*[^*]+:\*\*$/.test(content);
+      if (isSectionLead) {
+        flushList(idx);
+        blocks.push(
+          <div key={`sec-${idx}`} className="pt-2.5 pb-0.5 text-xs font-semibold text-[#141413]">
+            {content.slice(2, -2)}
+          </div>
+        );
+        return;
+      }
+      listItems.push(content);
+      return;
+    }
+
     flushList(idx);
     if (!line.trim()) {
       blocks.push(<div key={`sp-${idx}`} className="h-1.5" />);
@@ -388,7 +411,7 @@ export const ChatPanel: React.FC<{
 
       <aside
         aria-label="AI Growth Analyst"
-        className="fixed inset-0 z-40 flex h-dvh w-full flex-col bg-white md:inset-y-0 md:left-auto md:right-0 md:w-[400px] md:border-l md:border-[#E5E2DC] lg:sticky lg:top-[89px] lg:z-10 lg:h-[calc(100dvh-89px)]"
+        className="fixed inset-0 z-40 flex h-dvh w-full flex-col bg-white md:inset-y-0 md:left-auto md:right-0 md:w-[400px] md:border-l md:border-[#E5E2DC] lg:sticky lg:top-[89px] lg:z-10 lg:h-[calc(100dvh-89px)] lg:shrink-0"
       >
         {/* Drawer Header */}
         <div className="flex items-center justify-between gap-2 border-b border-[#E5E2DC] px-4 py-3">

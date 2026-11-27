@@ -1,8 +1,16 @@
 import React, { useMemo, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { allCampaigns, campById, dailyRows, RAW, type MergedDailyRow } from '../engine/dataset';
-import { fmt } from '../engine/format';
+import { fmt, fmtDate, fmtTimestamp, inr } from '../engine/format';
 import { useGrowthStore } from '../state/useGrowthStore';
-import { Card, ModalSheet } from '../components/ui/Primitives';
+import {
+  btnDanger,
+  btnPrimary,
+  btnSecondary,
+  Card,
+  inputClass,
+  ModalSheet,
+} from '../components/ui/Primitives';
 import type { DailyOverride, Settings } from '../engine/types';
 
 export const DataSettingsView: React.FC = () => {
@@ -62,7 +70,7 @@ export const DataSettingsView: React.FC = () => {
           <select
             value={campFilter}
             onChange={(e) => setCampFilter(e.target.value)}
-            className="min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs sm:text-sm"
+            className={inputClass}
           >
             {allCampaigns(state)
               .filter((c) => !c.isNew)
@@ -74,36 +82,49 @@ export const DataSettingsView: React.FC = () => {
           </select>
         }
       >
-        <p className="mb-2 text-xs text-slate-500">
-          {shownRows.length} rows · edits recalculate every view and the AI
-        </p>
-        <div className="thin-scroll max-h-96 overflow-auto">
+        <div className="mb-2.5 flex items-center justify-between gap-2 text-xs text-[#8A847C]">
+          <span>{shownRows.length} rows · edits recalculate every view and the AI</span>
+          <span className="shrink-0 font-medium text-[#0F766E] sm:hidden">Scroll →</span>
+        </div>
+        <div className="relative">
+          <div className="thin-scroll max-h-96 overflow-auto">
           <table className="w-full border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="sticky top-0 border-b border-slate-200 bg-slate-50 text-right text-xs font-semibold text-slate-500">
-                <th className="px-2 py-2 text-left">Date</th>
-                <th className="px-2 py-2">Impr.</th>
-                <th className="px-2 py-2">Clicks</th>
-                <th className="px-2 py-2">Sessions</th>
-                <th className="px-2 py-2">Starts</th>
-                <th className="px-2 py-2">Spend ₹</th>
-                <th className="px-2 py-2"></th>
+              <tr className="sticky top-0 z-10 border-b border-[#E5E2DC] bg-[#F1EFEA] text-right text-[11px] font-semibold tracking-[0.05em] text-[#57534E] uppercase">
+                <th className="px-3.5 py-2.5 text-left">Date</th>
+                <th className="px-3.5 py-2.5">Impr.</th>
+                <th className="px-3.5 py-2.5">Clicks</th>
+                <th className="px-3.5 py-2.5">Sessions</th>
+                <th className="px-3.5 py-2.5">Starts</th>
+                <th className="px-3.5 py-2.5">Spend ₹</th>
+                <th className="px-3.5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+            <tbody className="divide-y divide-[#E5E2DC] tabular-nums">
               {shownRows.map((r) => (
-                <tr key={r.id} className={r.edited ? 'bg-amber-50' : ''}>
-                  <td className="px-2 py-1.5 text-left whitespace-nowrap">{r.date}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(r.impr)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(r.clicks)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(r.sess)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(r.starts)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(r.spend)}</td>
-                  <td className="px-2 py-1.5 text-right">
+                <tr
+                  key={r.id}
+                  className={r.edited ? 'bg-[#FFFBEB]' : 'hover:bg-[#F8F7F4]'}
+                >
+                  <td className="px-3.5 py-2.5 text-left whitespace-nowrap text-[#57534E]">
+                    {fmtDate(r.date)}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(r.impr)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(r.clicks)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(r.sess)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(r.starts)}</td>
+                  <td
+                    className={`px-3.5 py-2.5 text-right ${
+                      r.spend < 0 ? 'font-medium text-[#B45309]' : ''
+                    }`}
+                  >
+                    {inr(r.spend)}
+                  </td>
+                  <td className="px-3.5 py-2.5 text-right">
                     <button
                       type="button"
                       onClick={() => setEditingDaily(r)}
-                      className="rounded border border-slate-200 px-2 py-0.5 text-xs hover:bg-slate-100"
+                      className={`${btnSecondary} px-2.5 py-1 text-xs`}
                     >
                       Edit
                     </button>
@@ -112,90 +133,124 @@ export const DataSettingsView: React.FC = () => {
               ))}
             </tbody>
           </table>
+          </div>
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-white to-transparent sm:hidden"
+            aria-hidden="true"
+          />
         </div>
       </Card>
 
       <Card
         title="Manual outcome entries"
         action={
-          <button
-            type="button"
-            onClick={() => setShowManualModal(true)}
-            className="min-h-9 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700"
-          >
-            + Add entry
+          <button type="button" onClick={() => setShowManualModal(true)} className={btnSecondary}>
+            <Plus className="h-3.5 w-3.5" /> Add entry
           </button>
         }
       >
-        <p className="mb-2 text-xs text-slate-500">
+        <p className="mb-2.5 text-xs text-[#8A847C]">
           Add dated results (offline registrations, corrections). They roll into every metric from
           their date onward.
         </p>
-        <div className="thin-scroll overflow-x-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-right font-semibold text-slate-500">
-                <th className="px-2 py-1.5 text-left">Date</th>
-                <th className="px-2 py-1.5 text-left">Campaign</th>
-                <th className="px-2 py-1.5">Spend</th>
-                <th className="px-2 py-1.5">Leads</th>
-                <th className="px-2 py-1.5">Regs</th>
-                <th className="px-2 py-1.5">Conf.</th>
-                <th className="px-2 py-1.5">Vis.</th>
-                <th className="px-2 py-1.5"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+        {!state.manual.length ? (
+          <div className="rounded-[8px] border border-dashed border-[#E5E2DC] bg-[#F8F7F4] p-5 text-center text-xs text-[#8A847C]">
+            No manual entries yet.
+          </div>
+        ) : (
+          <>
+            <div className="divide-y divide-[#E5E2DC] sm:hidden">
               {state.manual.map((m) => (
-                <tr key={m.id}>
-                  <td className="px-2 py-1.5 text-left">{m.date}</td>
-                  <td className="px-2 py-1.5 text-left">{campById(state, m.camp)?.name}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(m.spend)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(m.leads)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(m.regs)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(m.confirmed)}</td>
-                  <td className="px-2 py-1.5 text-right">{fmt(m.visitors)}</td>
-                  <td className="px-2 py-1.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => deleteManualEntry(m.id)}
-                      className="text-rose-700 hover:underline"
-                    >
-                      ✕
-                    </button>
-                  </td>
-                </tr>
+                <div key={m.id} className="flex items-center justify-between gap-2 py-2.5 text-xs">
+                  <div>
+                    <div className="font-medium text-[#141413]">{campById(state, m.camp)?.name}</div>
+                    <div className="text-[#8A847C] tabular-nums">
+                      {fmtDate(m.date)} · {inr(m.spend)} · {fmt(m.visitors)} vis
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteManualEntry(m.id)}
+                    className="text-[#B91C1C] hover:underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
               ))}
-              {!state.manual.length && (
-                <tr>
-                  <td colSpan={8} className="py-4 text-center text-slate-400">
-                    No manual entries yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            <div className="thin-scroll hidden overflow-x-auto sm:block">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E5E2DC] bg-[#F1EFEA] text-right text-[11px] font-semibold tracking-[0.05em] text-[#57534E] uppercase">
+                    <th className="px-3 py-2 text-left">Date</th>
+                    <th className="px-3 py-2 text-left">Campaign</th>
+                    <th className="px-3 py-2">Spend</th>
+                    <th className="px-3 py-2">Leads</th>
+                    <th className="px-3 py-2">Regs</th>
+                    <th className="px-3 py-2">Conf.</th>
+                    <th className="px-3 py-2">Vis.</th>
+                    <th className="px-3 py-2"></th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E2DC] tabular-nums">
+                  {state.manual.map((m) => (
+                    <tr key={m.id} className="hover:bg-[#F8F7F4]">
+                      <td className="px-3 py-2 text-left whitespace-nowrap">{fmtDate(m.date)}</td>
+                      <td className="px-3 py-2 text-left">{campById(state, m.camp)?.name}</td>
+                      <td className="px-3 py-2 text-right">{inr(m.spend)}</td>
+                      <td className="px-3 py-2 text-right">{fmt(m.leads)}</td>
+                      <td className="px-3 py-2 text-right">{fmt(m.regs)}</td>
+                      <td className="px-3 py-2 text-right">{fmt(m.confirmed)}</td>
+                      <td className="px-3 py-2 text-right">{fmt(m.visitors)}</td>
+                      <td className="px-3 py-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => deleteManualEntry(m.id)}
+                          className="text-[#B91C1C] hover:underline cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </Card>
 
       <Card title="Targets">
         <div className="space-y-3">
           {(state.targets || RAW.targets).map((t, i) => (
-            <div key={t.version} className="rounded-lg border border-slate-100 bg-slate-50/60 p-2.5">
-              <div className="mb-2 flex items-center justify-between text-xs">
-                <b className="text-slate-800">{t.version}</b>
-                <span className="text-slate-400">from {t.effective}</span>
+            <div
+              key={t.version}
+              className="rounded-[8px] border border-[#E5E2DC] bg-[#F8F7F4] p-3"
+            >
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <b className="text-[#141413]">{t.version}</b>
+                <span className="text-[#8A847C]">Effective {fmtTimestamp(t.effective)}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 text-xs">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 text-xs">
                 {(['leads', 'regs', 'visitors', 'budget'] as const).map((field) => (
-                  <label key={field} className="flex flex-col gap-1 text-slate-500 capitalize">
+                  <label key={field} className="flex flex-col gap-1 text-[#57534E] capitalize">
                     <span>{field}</span>
-                    <input
-                      type="number"
-                      value={t[field]}
-                      onChange={(e) => setTargetValue(i, field, Number(e.target.value))}
-                      className="min-h-9 rounded-md border border-slate-200 bg-white px-2 text-slate-900"
-                    />
+                    <div className="relative">
+                      {field === 'budget' && (
+                        <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-[#8A847C]">
+                          ₹
+                        </span>
+                      )}
+                      <input
+                        type="number"
+                        value={t[field]}
+                        onChange={(e) => setTargetValue(i, field, Number(e.target.value))}
+                        className={`${inputClass} min-h-9 w-full text-right tabular-nums ${
+                          field === 'budget' ? 'pl-6' : ''
+                        }`}
+                      />
+                    </div>
                   </label>
                 ))}
               </div>
@@ -208,22 +263,22 @@ export const DataSettingsView: React.FC = () => {
         <div className="thin-scroll overflow-x-auto">
           <table className="w-full border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-semibold text-slate-500">
-                <th className="px-2 py-1.5 text-left">Source table</th>
-                <th className="px-2 py-1.5">Rows</th>
-                <th className="px-2 py-1.5">Duplicates removed</th>
+              <tr className="border-b border-[#E5E2DC] bg-[#F1EFEA] text-right text-[11px] font-semibold tracking-[0.05em] text-[#57534E] uppercase">
+                <th className="px-3.5 py-2.5 text-left">Source table</th>
+                <th className="px-3.5 py-2.5">Rows</th>
+                <th className="px-3.5 py-2.5">Duplicates removed</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+            <tbody className="divide-y divide-[#E5E2DC] tabular-nums">
               {Object.entries(RAW.quality)
                 .filter(([k]) => k !== 'excluded')
                 .map(([k, v]) => {
                   const row = v as { rows?: number; exact_duplicates_removed?: number };
                   return (
-                    <tr key={k}>
-                      <td className="px-2 py-1.5 text-left">{k}</td>
-                      <td className="px-2 py-1.5 text-right">{fmt(row.rows)}</td>
-                      <td className="px-2 py-1.5 text-right">
+                    <tr key={k} className="hover:bg-[#F8F7F4]">
+                      <td className="px-3.5 py-2.5 text-left text-[#141413]">{k}</td>
+                      <td className="px-3.5 py-2.5 text-right">{fmt(row.rows)}</td>
+                      <td className="px-3.5 py-2.5 text-right">
                         {fmt(row.exact_duplicates_removed)}
                       </td>
                     </tr>
@@ -232,7 +287,7 @@ export const DataSettingsView: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2.5 text-xs leading-relaxed text-[#8A847C]">
           Excluded from targets: {RAW.quality.excluded.non_external_people} internal/staff/test
           people, {RAW.quality.excluded.non_external_registrations} internal registrations,{' '}
           {RAW.quality.excluded.checkins_denied} denied and{' '}
@@ -247,7 +302,7 @@ export const DataSettingsView: React.FC = () => {
           {settingLabels.map(([k, label]) => (
             <label
               key={k}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs text-slate-700"
+              className="flex items-center justify-between gap-2 rounded-[6px] border border-[#E5E2DC] bg-[#F8F7F4] px-3 py-2 text-xs text-[#57534E]"
             >
               <span>{label}</span>
               <input
@@ -255,21 +310,17 @@ export const DataSettingsView: React.FC = () => {
                 step="0.01"
                 value={state.settings[k]}
                 onChange={(e) => setSettingValue(k, Number(e.target.value))}
-                className="min-h-9 w-24 rounded-md border border-slate-200 bg-white px-2 text-right text-slate-900"
+                className={`${inputClass} min-h-8 w-24 text-right text-xs tabular-nums`}
               />
             </label>
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-3">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+        <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-[#E5E2DC] pt-3.5">
+          <button type="button" onClick={handleExport} className={btnSecondary}>
             Export JSON
           </button>
-          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
+          <label className={btnSecondary}>
             <span>Import JSON</span>
             <input
               type="file"
@@ -281,15 +332,11 @@ export const DataSettingsView: React.FC = () => {
               }}
             />
           </label>
-          <button
-            type="button"
-            onClick={() => setShowResetModal(true)}
-            className="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
-          >
+          <button type="button" onClick={() => setShowResetModal(true)} className={btnDanger}>
             Reset to original dataset
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs text-[#8A847C]">
           All changes persist in this browser (localStorage). Source: CampusFest 2025 attendee
           dataset (synthetic), deduplicated by stable IDs.
         </p>
@@ -330,7 +377,7 @@ export const DataSettingsView: React.FC = () => {
         onClose={() => setShowResetModal(false)}
         title="Reset to original dataset?"
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[#57534E]">
           All edits, manual entries, tasks, and settings return to the source data. AI connection is
           kept.
         </p>
@@ -338,7 +385,7 @@ export const DataSettingsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowResetModal(false)}
-            className="min-h-10 rounded-lg border border-slate-200 px-4 text-sm font-medium"
+            className={btnSecondary}
           >
             Cancel
           </button>
@@ -348,7 +395,7 @@ export const DataSettingsView: React.FC = () => {
               resetAllData();
               setShowResetModal(false);
             }}
-            className="min-h-10 rounded-lg bg-rose-600 px-4 text-sm font-medium text-white hover:bg-rose-700"
+            className="inline-flex items-center justify-center rounded-[6px] bg-[#B91C1C] px-4 py-2 text-sm font-medium text-white hover:bg-[#991B1B] cursor-pointer"
           >
             Reset
           </button>
@@ -374,7 +421,7 @@ const EditDailyModal: React.FC<{
   });
 
   return (
-    <ModalSheet open onClose={onClose} title={`Edit ${row.id} (${row.date})`}>
+    <ModalSheet open onClose={onClose} title={`Edit ${row.id} (${fmtDate(row.date)})`}>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -384,36 +431,25 @@ const EditDailyModal: React.FC<{
       >
         {(['impr', 'clicks', 'sess', 'starts', 'spend'] as const).map((k) => (
           <div key={k}>
-            <label className="mb-1 block text-xs font-medium text-slate-600 capitalize">{k}</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E] capitalize">{k}</label>
             <input
               type="number"
               value={vals[k]}
               onChange={(e) => setVals((prev) => ({ ...prev, [k]: Number(e.target.value) }))}
-              className="min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full text-right tabular-nums`}
             />
           </div>
         ))}
         <div className="flex flex-wrap justify-between gap-2 pt-2">
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={onDelete}
-              className="min-h-10 rounded-lg border border-rose-200 px-3 text-xs font-medium text-rose-700 hover:bg-rose-50"
-            >
+            <button type="button" onClick={onDelete} className={btnDanger}>
               Delete row
             </button>
-            <button
-              type="button"
-              onClick={onRevert}
-              className="min-h-10 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <button type="button" onClick={onRevert} className={btnSecondary}>
               Revert
             </button>
           </div>
-          <button
-            type="submit"
-            className="min-h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <button type="submit" className={btnPrimary}>
             Save
           </button>
         </div>
@@ -465,22 +501,22 @@ const ManualEntryModal: React.FC<{
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Date</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Date</label>
             <input
               type="date"
               min="2025-01-15"
               max="2025-04-20"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Campaign</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Campaign</label>
             <select
               value={camp}
               onChange={(e) => setCamp(e.target.value)}
-              className="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               {allCampaigns(state).map((c) => (
                 <option key={c.id} value={c.id}>
@@ -495,14 +531,14 @@ const ManualEntryModal: React.FC<{
           {(['spend', 'impr', 'clicks', 'leads', 'regs', 'confirmed', 'cancelled', 'visitors'] as const).map(
             (k) => (
               <div key={k}>
-                <label className="mb-1 block text-xs font-medium text-slate-600 capitalize">
+                <label className="mb-1 block text-xs font-medium text-[#57534E] capitalize">
                   {k}
                 </label>
                 <input
                   type="number"
                   value={nums[k]}
                   onChange={(e) => setNums((prev) => ({ ...prev, [k]: Number(e.target.value) || 0 }))}
-                  className="min-h-10 w-full rounded-lg border border-slate-200 px-2.5 text-sm"
+                  className={`${inputClass} min-h-10 w-full text-right tabular-nums`}
                 />
               </div>
             )
@@ -510,26 +546,19 @@ const ManualEntryModal: React.FC<{
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Note</label>
+          <label className="mb-1 block text-xs font-medium text-[#57534E]">Note</label>
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="min-h-10 w-full rounded-lg border border-slate-200 px-3 text-sm"
+            className={`${inputClass} min-h-10 w-full`}
           />
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-10 rounded-lg border border-slate-200 px-4 text-sm font-medium"
-          >
+          <button type="button" onClick={onClose} className={btnSecondary}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className="min-h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <button type="submit" className={btnPrimary}>
             Save
           </button>
         </div>

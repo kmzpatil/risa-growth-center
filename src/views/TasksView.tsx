@@ -1,15 +1,22 @@
 import React, { useState } from 'react';
-import { Bot, Plus } from 'lucide-react';
+import { ArrowRight, Bot, Check, MoreHorizontal, Plus, RotateCcw } from 'lucide-react';
 import { allCampaigns, campById, OWNERS } from '../engine/dataset';
-import { addDays } from '../engine/format';
+import { addDays, fmtDate } from '../engine/format';
 import { useGrowthStore } from '../state/useGrowthStore';
-import { Card, ModalSheet } from '../components/ui/Primitives';
+import {
+  btnPrimary,
+  btnSecondary,
+  Card,
+  inputClass,
+  ModalSheet,
+} from '../components/ui/Primitives';
 import type { TaskPriority, TaskStatus } from '../engine/types';
 
 export const TasksView: React.FC = () => {
   const { state, snap, setTaskStatus, deleteTask, saveTask } = useGrowthStore();
   const [editingTaskId, setEditingTaskId] = useState<string | null | undefined>(undefined);
   const [mobileCol, setMobileCol] = useState<TaskStatus>('todo');
+  const [menuTaskId, setMenuTaskId] = useState<string | null>(null);
 
   const groups: { key: TaskStatus; label: string }[] = [
     { key: 'todo', label: 'To do' },
@@ -17,71 +24,129 @@ export const TasksView: React.FC = () => {
     { key: 'done', label: 'Done' },
   ];
 
-  const campNameOf = (id: string) => (id ? campById(state, id)?.name || '—' : '—');
+  const campNameOf = (id: string) => (id ? campById(state, id)?.name || '' : '');
 
   const renderColumn = (g: { key: TaskStatus; label: string }) => {
     const items = state.tasks.filter((t) => t.status === g.key);
     return (
       <div key={g.key} className="space-y-2.5">
-        <h4 className="text-xs font-semibold text-slate-600">
-          {g.label} ({items.length})
-        </h4>
-        <div className="divide-y divide-slate-100 rounded-xl bg-slate-50/70 px-3">
+        <div className="flex items-center justify-between border-b border-[#E5E2DC] pb-2">
+          <h4 className="text-[11px] font-semibold tracking-[0.05em] text-[#57534E] uppercase">
+            {g.label}
+          </h4>
+          <span className="rounded-[6px] bg-[#F1EFEA] px-2 py-0.5 text-[11px] font-medium text-[#57534E] tabular-nums">
+            {items.length}
+          </span>
+        </div>
+
+        <div className="divide-y divide-[#E5E2DC] rounded-[8px] border border-[#E5E2DC] bg-[#F8F7F4]/60 px-3.5">
           {items.map((t) => {
             const overdue = Boolean(t.due && t.due < snap.as_of && t.status !== 'done');
+            const campName = campNameOf(t.camp);
+            const metaParts = [
+              campName || null,
+              t.owner,
+              `${overdue ? 'Overdue ' : 'Due '}${t.due ? fmtDate(t.due).replace(/,\s*\d{4}$/, '') : '—'}`,
+            ].filter(Boolean);
+
             return (
               <div key={t.id} className="py-3">
-                <div className="text-sm font-semibold text-slate-900">{t.title}</div>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs leading-relaxed text-slate-500">
-                  <span>{campNameOf(t.camp)}</span>
-                  <span>/</span>
-                  <span>{t.owner}</span>
-                  <span>/</span>
-                  <span className={overdue ? 'font-semibold text-rose-700' : ''}>
-                    due {t.due || '—'}
-                    {overdue ? ' (overdue)' : ''}
+                <div className="text-sm font-semibold text-[#141413] leading-snug">{t.title}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#57534E]">
+                  <span className={overdue ? 'text-[#B91C1C] font-medium' : ''}>
+                    {metaParts.join(' · ')}
                   </span>
-                  <span>/</span>
-                  <span>{t.priority}</span>
                   {t.source === 'ai' && (
-                    <span className="inline-flex items-center gap-1 text-blue-700">
-                      <Bot className="h-3.5 w-3.5" /> AI
+                    <span className="inline-flex items-center gap-1 rounded-[6px] bg-[#F0FDFA] px-1.5 py-0.5 text-[11px] font-medium text-[#0F766E]">
+                      <Bot className="h-3 w-3" /> AI
                     </span>
                   )}
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {groups
-                    .filter((x) => x.key !== g.key)
-                    .map((x) => (
-                      <button
-                        key={x.key}
-                        type="button"
-                        onClick={() => setTaskStatus(t.id, x.key)}
-                        className="min-h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                      >
-                        Move to {x.key}
-                      </button>
-                    ))}
-                  <button
-                    type="button"
-                    onClick={() => setEditingTaskId(t.id)}
-                    className="min-h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteTask(t.id)}
-                    className="min-h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
-                  >
-                    Delete
-                  </button>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  {g.key === 'todo' && (
+                    <button
+                      type="button"
+                      onClick={() => setTaskStatus(t.id, 'doing')}
+                      className="inline-flex items-center gap-1 rounded-[6px] border border-[#0F766E]/30 bg-[#F0FDFA] px-2.5 py-1 text-xs font-medium text-[#0F766E] hover:bg-[#CCFBF1]/60 cursor-pointer"
+                    >
+                      <span>Start</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                  {g.key === 'doing' && (
+                    <button
+                      type="button"
+                      onClick={() => setTaskStatus(t.id, 'done')}
+                      className="inline-flex items-center gap-1 rounded-[6px] border border-[#BBF7D0] bg-[#F0FDF4] px-2.5 py-1 text-xs font-medium text-[#15803D] hover:bg-[#DCFCE7] cursor-pointer"
+                    >
+                      <span>Complete</span>
+                      <Check className="h-3 w-3" />
+                    </button>
+                  )}
+                  {g.key === 'done' && (
+                    <button
+                      type="button"
+                      onClick={() => setTaskStatus(t.id, 'todo')}
+                      className={`${btnSecondary} px-2.5 py-1 text-xs`}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>Reopen</span>
+                    </button>
+                  )}
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setMenuTaskId((prev) => (prev === t.id ? null : t.id))}
+                      aria-label="Task actions"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D1CDC4] bg-white text-[#57534E] hover:bg-[#F1EFEA] hover:text-[#141413] cursor-pointer"
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </button>
+                    {menuTaskId === t.id && (
+                      <div className="absolute right-0 bottom-8 z-20 w-32 rounded-[8px] border border-[#E5E2DC] bg-white py-1 shadow-sm">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuTaskId(null);
+                            setEditingTaskId(t.id);
+                          }}
+                          className="block w-full px-3 py-1.5 text-left text-xs text-[#141413] hover:bg-[#F1EFEA] cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        {g.key === 'todo' && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuTaskId(null);
+                              setTaskStatus(t.id, 'done');
+                            }}
+                            className="block w-full px-3 py-1.5 text-left text-xs text-[#141413] hover:bg-[#F1EFEA] cursor-pointer"
+                          >
+                            Mark done
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMenuTaskId(null);
+                            deleteTask(t.id);
+                          }}
+                          className="block w-full px-3 py-1.5 text-left text-xs text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
           {!items.length && (
-            <p className="py-6 text-center text-xs text-slate-400">No tasks</p>
+            <p className="py-6 text-center text-xs text-[#8A847C]">No tasks</p>
           )}
         </div>
       </div>
@@ -92,11 +157,7 @@ export const TasksView: React.FC = () => {
     <Card
       title="Tasks & action items"
       action={
-        <button
-          type="button"
-          onClick={() => setEditingTaskId(null)}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700"
-        >
+        <button type="button" onClick={() => setEditingTaskId(null)} className={btnPrimary}>
           <Plus className="h-3.5 w-3.5" /> New task
         </button>
       }
@@ -111,10 +172,10 @@ export const TasksView: React.FC = () => {
               key={g.key}
               type="button"
               onClick={() => setMobileCol(g.key)}
-              className={`min-h-9 flex-1 rounded-lg text-xs font-semibold ${
+              className={`min-h-9 flex-1 rounded-[6px] text-xs font-semibold cursor-pointer ${
                 active
-                  ? 'bg-slate-900 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600'
+                  ? 'bg-[#0F766E] text-white'
+                  : 'border border-[#D1CDC4] bg-white text-[#57534E]'
               }`}
             >
               {g.label} ({count})
@@ -176,22 +237,22 @@ const TaskFormModal: React.FC<{
         }}
       >
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Title</label>
+          <label className="mb-1 block text-xs font-medium text-[#57534E]">Title</label>
           <input
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="min-h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+            className={`${inputClass} min-h-10 w-full`}
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Campaign</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Campaign</label>
             <select
               value={camp}
               onChange={(e) => setCamp(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               <option value="">— none —</option>
               {camps.map((c) => (
@@ -202,11 +263,11 @@ const TaskFormModal: React.FC<{
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Owner</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Owner</label>
             <select
               value={owner}
               onChange={(e) => setOwner(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               {owners.map((o) => (
                 <option key={o} value={o}>
@@ -219,20 +280,20 @@ const TaskFormModal: React.FC<{
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Due</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Due</label>
             <input
               type="date"
               value={due}
               onChange={(e) => setDue(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Priority</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Priority</label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               <option value="high">high</option>
               <option value="medium">medium</option>
@@ -240,11 +301,11 @@ const TaskFormModal: React.FC<{
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Status</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as TaskStatus)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               <option value="todo">todo</option>
               <option value="doing">doing</option>
@@ -254,17 +315,10 @@ const TaskFormModal: React.FC<{
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-lg border border-slate-200 px-4 text-sm font-medium"
-          >
+          <button type="button" onClick={onClose} className={btnSecondary}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <button type="submit" className={btnPrimary}>
             Save
           </button>
         </div>

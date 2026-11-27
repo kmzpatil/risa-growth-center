@@ -1,8 +1,32 @@
 export const fmt = (n: number | null | undefined): string =>
   n == null || !Number.isFinite(n) ? '–' : Math.round(n).toLocaleString('en-IN');
 
-export const inr = (n: number | null | undefined): string =>
-  n == null || !Number.isFinite(n) ? '–' : '₹' + Math.round(n).toLocaleString('en-IN');
+export const inr = (n: number | null | undefined): string => {
+  if (n == null || !Number.isFinite(n)) return '–';
+  const rounded = Math.round(n);
+  return rounded < 0
+    ? '-₹' + Math.abs(rounded).toLocaleString('en-IN')
+    : '₹' + rounded.toLocaleString('en-IN');
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const fmtDate = (isoDate: string | null | undefined): string => {
+  if (!isoDate || isoDate.length < 10) return isoDate || '–';
+  const y = isoDate.slice(0, 4);
+  const m = Number(isoDate.slice(5, 7)) - 1;
+  const d = Number(isoDate.slice(8, 10));
+  if (m < 0 || m > 11 || !Number.isFinite(d)) return isoDate;
+  return `${MONTHS[m]} ${d}, ${y}`;
+};
+
+export const fmtTimestamp = (ts: string | null | undefined): string => {
+  if (!ts) return '–';
+  if (ts.length >= 16 && (ts[10] === 'T' || ts[10] === ' ')) {
+    return `${fmtDate(ts.slice(0, 10))} · ${ts.slice(11, 16)}`;
+  }
+  return fmtDate(ts);
+};
 
 export const pct = (n: number | null | undefined): string =>
   n == null || !Number.isFinite(n) ? '–' : (n * 100).toFixed(1) + '%';

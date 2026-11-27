@@ -27,13 +27,25 @@ export default async function handler(req: Request): Promise<Response> {
 
   try {
     const payload = (await req.json()) as {
+      action?: 'models' | 'generate';
       provider?: 'gemini' | 'openai';
       model?: string;
       body?: unknown;
     };
 
+    if (payload.action === 'models' && geminiKey) {
+      const upstream = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+        method: 'GET',
+        headers: { 'x-goog-api-key': geminiKey },
+      });
+      return new Response(await upstream.text(), {
+        status: upstream.status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     if ((payload.provider !== 'openai' && geminiKey) || !openaiKey) {
-      const model = payload.model || 'gemini-3.5-flash';
+      const model = payload.model || 'gemini-2.5-flash';
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
       const upstream = await fetch(url, {
         method: 'POST',
@@ -43,8 +55,7 @@ export default async function handler(req: Request): Promise<Response> {
         },
         body: JSON.stringify(payload.body),
       });
-      const text = await upstream.text();
-      return new Response(text, {
+      return new Response(await upstream.text(), {
         status: upstream.status,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -59,8 +70,7 @@ export default async function handler(req: Request): Promise<Response> {
       },
       body: JSON.stringify(payload.body),
     });
-    const text = await upstream.text();
-    return new Response(text, {
+    return new Response(await upstream.text(), {
       status: upstream.status,
       headers: { 'Content-Type': 'application/json' },
     });

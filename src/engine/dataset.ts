@@ -274,7 +274,7 @@ export const SEED_EXPS: ExperimentDef[] = [
 export const DEFAULT_AI_CONFIG: AIConfig = {
   provider: 'gemini',
   key: '',
-  model: 'gemini-3.5-flash',
+  model: 'gemini-3.8-flash',
   baseUrl: '',
 };
 

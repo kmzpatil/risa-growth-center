@@ -1,11 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { ArrowUpRight, MoreHorizontal, Plus } from 'lucide-react';
 import { campById, OWNERS } from '../engine/dataset';
 import { fmt, inr, pct } from '../engine/format';
 import { weekly } from '../engine/snapshot';
 import { useGrowthStore } from '../state/useGrowthStore';
 import { WeeklyTrendChart } from '../components/charts/Charts';
-import { Card, ModalSheet, Tag } from '../components/ui/Primitives';
+import {
+  btnPrimary,
+  btnSecondary,
+  Card,
+  inputClass,
+  ModalSheet,
+  Tag,
+} from '../components/ui/Primitives';
 import type { CampaignStatus } from '../engine/types';
 
 export const CampaignsView: React.FC = () => {
@@ -25,73 +32,75 @@ export const CampaignsView: React.FC = () => {
       <Card
         title="Campaign performance & management"
         action={
-          <button
-            type="button"
-            onClick={() => setModalCampId(null)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-medium text-white hover:bg-blue-700"
-          >
+          <button type="button" onClick={() => setModalCampId(null)} className={btnPrimary}>
             <Plus className="h-3.5 w-3.5" /> New campaign
           </button>
         }
       >
-        {/* Mobile stacked list (flat rows, no nested card borders) */}
-        <div className="divide-y divide-slate-100 md:hidden">
+        {/* Mobile stacked list */}
+        <div className="divide-y divide-[#E5E2DC] md:hidden">
           {snap.campaigns.map((c) => (
             <div key={c.id} className="py-3 first:pt-0 last:pb-0">
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-semibold text-slate-900">{c.name}</div>
-                  <div className="text-xs text-slate-500">
+                <div className="min-w-0">
+                  <div className="font-semibold text-[#141413]">{c.name}</div>
+                  <div className="text-xs text-[#8A847C]">
                     {c.id} · {c.owner} · {c.status}
                   </div>
                 </div>
-                <Tag tone={c.recommendation} title={c.reasons.join('; ')} />
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <Tag tone={c.recommendation} title={c.reasons.join('; ')} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrillId(c.id);
+                      document.getElementById('camp-drill')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    title="View trend"
+                    className="inline-flex items-center gap-0.5 rounded-[6px] px-1.5 py-1 text-xs font-medium text-[#0F766E] hover:bg-[#F0FDFA] cursor-pointer"
+                  >
+                    <span>Trend</span>
+                    <ArrowUpRight className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModalCampId(c.id)}
+                    aria-label={`Edit ${c.name}`}
+                    title={`Edit ${c.name}`}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] border border-[#D1CDC4] bg-white text-[#57534E] hover:bg-[#F1EFEA] cursor-pointer"
+                  >
+                    <MoreHorizontal className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-3 gap-2 text-xs">
+              <div className="mt-2 grid grid-cols-3 gap-2 text-xs tabular-nums">
                 <div>
-                  <div className="text-slate-400">Spend</div>
-                  <div className="font-medium tabular-nums">{inr(c.spend)}</div>
+                  <div className="text-[#8A847C]">Spend</div>
+                  <div className="font-medium text-[#141413]">{inr(c.spend)}</div>
                 </div>
                 <div>
-                  <div className="text-slate-400">{post ? 'Visitors' : 'Proj. vis'}</div>
-                  <div className="font-medium tabular-nums">{fmt(c.projected_visitors)}</div>
+                  <div className="text-[#8A847C]">{post ? 'Visitors' : 'Proj. vis'}</div>
+                  <div className="font-medium text-[#141413]">{fmt(c.projected_visitors)}</div>
                 </div>
                 <div>
-                  <div className="text-slate-400">{post ? '₹/visitor' : 'Proj. CPV'}</div>
-                  <div className="font-medium tabular-nums">
+                  <div className="text-[#8A847C]">{post ? '₹/visitor' : 'Proj. CPV'}</div>
+                  <div className="font-medium text-[#141413]">
                     {inr(post ? c.cost_per_visitor : c.projected_cost_per_visitor)}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Leads</div>
-                  <div className="font-medium tabular-nums">{fmt(c.leads)}</div>
+                  <div className="text-[#8A847C]">Leads</div>
+                  <div className="font-medium text-[#141413]">{fmt(c.leads)}</div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Regs</div>
-                  <div className="font-medium tabular-nums">{fmt(c.regs)}</div>
+                  <div className="text-[#8A847C]">Regs</div>
+                  <div className="font-medium text-[#141413]">{fmt(c.regs)}</div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Opt-out</div>
-                  <div className="font-medium tabular-nums">{pct(c.optout_rate)}</div>
+                  <div className="text-[#8A847C]">Opt-out</div>
+                  <div className="font-medium text-[#141413]">{pct(c.optout_rate)}</div>
                 </div>
-              </div>
-
-              <div className="mt-2.5 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDrillId(c.id)}
-                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700"
-                >
-                  Trend
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModalCampId(c.id)}
-                  className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700"
-                >
-                  Edit
-                </button>
               </div>
             </div>
           ))}
@@ -101,102 +110,103 @@ export const CampaignsView: React.FC = () => {
         <div className="thin-scroll hidden overflow-x-auto md:block">
           <table className="w-full border-collapse text-xs sm:text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-right text-xs font-semibold text-slate-500">
-                <th className="sticky left-0 z-10 bg-slate-50 px-3 py-2 text-left">Campaign</th>
-                <th className="px-2.5 py-2">Status</th>
-                <th className="px-2.5 py-2 text-left">Owner</th>
-                <th className="px-2.5 py-2">Budget</th>
-                <th className="px-2.5 py-2">Spend</th>
-                <th className="px-2.5 py-2">% used</th>
-                <th className="px-2.5 py-2">Leads</th>
-                <th className="px-2.5 py-2">CPL</th>
-                <th className="px-2.5 py-2">Regs</th>
-                <th className="px-2.5 py-2">Lead→Reg</th>
-                <th className="px-2.5 py-2">Confirmed</th>
-                <th className="px-2.5 py-2">Cancel %</th>
-                <th className="px-2.5 py-2">{post ? 'Visitors' : 'Proj. vis'}</th>
-                <th className="px-2.5 py-2">Reg→Visit</th>
-                <th className="px-2.5 py-2">{post ? '₹/visitor' : 'Proj. CPV'}</th>
-                <th className="px-2.5 py-2">Opt-out %</th>
-                <th className="px-2.5 py-2">Call</th>
-                <th className="px-2.5 py-2"></th>
+              <tr className="border-b border-[#E5E2DC] bg-[#F1EFEA] text-right text-[11px] font-semibold tracking-[0.05em] text-[#57534E] uppercase">
+                <th className="sticky left-0 z-10 bg-[#F1EFEA] px-3.5 py-2.5 text-left">Campaign</th>
+                <th className="px-3.5 py-2.5 text-left">Status</th>
+                <th className="px-3.5 py-2.5 text-left">Owner</th>
+                <th className="px-3.5 py-2.5">Budget</th>
+                <th className="px-3.5 py-2.5">Spend</th>
+                <th className="px-3.5 py-2.5">% used</th>
+                <th className="px-3.5 py-2.5">Leads</th>
+                <th className="px-3.5 py-2.5">CPL</th>
+                <th className="px-3.5 py-2.5">Regs</th>
+                <th className="px-3.5 py-2.5">Lead→Reg</th>
+                <th className="px-3.5 py-2.5">Confirmed</th>
+                <th className="px-3.5 py-2.5">Cancel %</th>
+                <th className="px-3.5 py-2.5">{post ? 'Visitors' : 'Proj. vis'}</th>
+                <th className="px-3.5 py-2.5">Reg→Visit</th>
+                <th className="px-3.5 py-2.5">{post ? '₹/visitor' : 'Proj. CPV'}</th>
+                <th className="px-3.5 py-2.5">Opt-out %</th>
+                <th className="px-3.5 py-2.5 text-center">Call</th>
+                <th className="px-3.5 py-2.5"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 tabular-nums">
+            <tbody className="divide-y divide-[#E5E2DC] tabular-nums">
               {snap.campaigns.map((c) => (
-                <tr key={c.id} className="hover:bg-slate-50/80">
-                  <td className="sticky left-0 z-10 bg-white px-3 py-2 text-left">
-                    <div className="font-semibold text-slate-900">{c.name}</div>
-                    <div className="text-[11px] text-slate-400">
+                <tr key={c.id} className="group hover:bg-[#F8F7F4]">
+                  <td className="sticky left-0 z-10 bg-white group-hover:bg-[#F8F7F4] px-3.5 py-2.5 text-left">
+                    <div className="font-semibold text-[#141413]">{c.name}</div>
+                    <div className="text-[11px] text-[#8A847C]">
                       {c.id} · {c.channel}
                     </div>
                   </td>
-                  <td className="px-2.5 py-2">{c.status}</td>
-                  <td className="px-2.5 py-2 text-left whitespace-nowrap">{c.owner}</td>
-                  <td className="px-2.5 py-2">{inr(c.budget)}</td>
-                  <td className="px-2.5 py-2">{inr(c.spend)}</td>
-                  <td className="px-2.5 py-2">{pct(c.budget_used)}</td>
-                  <td className="px-2.5 py-2">{fmt(c.leads)}</td>
-                  <td className="px-2.5 py-2">{inr(c.cpl)}</td>
-                  <td className="px-2.5 py-2">{fmt(c.regs)}</td>
-                  <td className="px-2.5 py-2">{pct(c.lead_to_reg)}</td>
-                  <td className="px-2.5 py-2">{fmt(c.confirmed)}</td>
-                  <td className="px-2.5 py-2">{pct(c.cancel_rate)}</td>
-                  <td className="px-2.5 py-2">{fmt(c.projected_visitors)}</td>
-                  <td className="px-2.5 py-2">{pct(c.reg_to_visit)}</td>
-                  <td className="px-2.5 py-2 font-medium">
+                  <td className="px-3.5 py-2.5 text-left text-[#57534E]">{c.status}</td>
+                  <td className="px-3.5 py-2.5 text-left whitespace-nowrap text-[#57534E]">{c.owner}</td>
+                  <td className="px-3.5 py-2.5 text-right">{inr(c.budget)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{inr(c.spend)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{pct(c.budget_used)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(c.leads)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{inr(c.cpl)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(c.regs)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{pct(c.lead_to_reg)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(c.confirmed)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{pct(c.cancel_rate)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{fmt(c.projected_visitors)}</td>
+                  <td className="px-3.5 py-2.5 text-right">{pct(c.reg_to_visit)}</td>
+                  <td className="px-3.5 py-2.5 text-right font-semibold text-[#141413]">
                     {inr(post ? c.cost_per_visitor : c.projected_cost_per_visitor)}
                   </td>
-                  <td className="px-2.5 py-2">{pct(c.optout_rate)}</td>
-                  <td className="px-2.5 py-2">
+                  <td className="px-3.5 py-2.5 text-right">{pct(c.optout_rate)}</td>
+                  <td className="px-3.5 py-2.5 text-center">
                     <Tag tone={c.recommendation} title={c.reasons.join('; ')} />
                   </td>
-                  <td className="px-2.5 py-2">
+                  <td className="px-3.5 py-2.5 text-right">
                     <button
                       type="button"
                       onClick={() => setModalCampId(c.id)}
-                      className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-medium hover:bg-slate-100"
+                      className={`${btnSecondary} px-2.5 py-1 text-xs`}
                     >
                       Edit
                     </button>
                   </td>
                 </tr>
               ))}
-              <tr className="bg-slate-50 font-semibold">
-                <td className="sticky left-0 z-10 bg-slate-50 px-3 py-2 text-left">Total</td>
+              <tr className="bg-[#F1EFEA] font-semibold text-[#141413]">
+                <td className="sticky left-0 z-10 bg-[#F1EFEA] px-3.5 py-2.5 text-left">Total</td>
                 <td colSpan={2} />
-                <td className="px-2.5 py-2">{inr(snap.totals.budget)}</td>
-                <td className="px-2.5 py-2">{inr(snap.totals.spend)}</td>
+                <td className="px-3.5 py-2.5 text-right">{inr(snap.totals.budget)}</td>
+                <td className="px-3.5 py-2.5 text-right">{inr(snap.totals.spend)}</td>
                 <td />
-                <td className="px-2.5 py-2">{fmt(snap.totals.leads)}</td>
-                <td className="px-2.5 py-2">{inr(snap.totals.cpl)}</td>
-                <td className="px-2.5 py-2">{fmt(snap.totals.regs)}</td>
-                <td className="px-2.5 py-2">{pct(snap.totals.lead_to_reg)}</td>
-                <td className="px-2.5 py-2">{fmt(snap.totals.confirmed)}</td>
+                <td className="px-3.5 py-2.5 text-right">{fmt(snap.totals.leads)}</td>
+                <td className="px-3.5 py-2.5 text-right">{inr(snap.totals.cpl)}</td>
+                <td className="px-3.5 py-2.5 text-right">{fmt(snap.totals.regs)}</td>
+                <td className="px-3.5 py-2.5 text-right">{pct(snap.totals.lead_to_reg)}</td>
+                <td className="px-3.5 py-2.5 text-right">{fmt(snap.totals.confirmed)}</td>
                 <td />
-                <td className="px-2.5 py-2">{fmt(snap.totals.projected_visitors)}</td>
-                <td className="px-2.5 py-2">{pct(snap.totals.reg_to_visit)}</td>
-                <td className="px-2.5 py-2">{inr(snap.totals.blended_cpv)}</td>
+                <td className="px-3.5 py-2.5 text-right">{fmt(snap.totals.projected_visitors)}</td>
+                <td className="px-3.5 py-2.5 text-right">{pct(snap.totals.reg_to_visit)}</td>
+                <td className="px-3.5 py-2.5 text-right">{inr(snap.totals.blended_cpv)}</td>
                 <td colSpan={3} />
               </tr>
             </tbody>
           </table>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          Leads = identified external people by fixed first-touch campaign. Registrations/visitors use
-          the campaign recorded on the registration/check-in. Walk-ins ({fmt(snap.totals.walkin_visitors)}
-          ) are unattributed.
+        <p className="mt-3 text-xs leading-relaxed text-[#8A847C]">
+          Leads = identified external people by fixed first-touch campaign. Registrations and
+          visitors use the campaign recorded on the registration or check-in. Walk-ins (
+          {fmt(snap.totals.walkin_visitors)}) are unattributed.
         </p>
       </Card>
 
-      <Card
-        title="Campaign drill-down"
+      <div id="camp-drill">
+        <Card
+          title="Campaign drill-down"
         action={
           <select
             value={drillId}
             onChange={(e) => setDrillId(e.target.value)}
-            className="min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            className={inputClass}
           >
             {snap.campaigns.map((c) => (
               <option key={c.id} value={c.id}>
@@ -210,23 +220,23 @@ export const CampaignsView: React.FC = () => {
           <WeeklyTrendChart
             data={drillWeekly}
             series={[
-              { key: 'leads', label: 'Leads', color: '#2563eb' },
-              { key: 'registrations', label: 'Registrations', color: '#059669' },
-              { key: 'cancellations', label: 'Cancellations', color: '#dc2626' },
+              { key: 'leads', label: 'Leads', color: '#0F766E' },
+              { key: 'registrations', label: 'Registrations', color: '#57534E' },
+              { key: 'cancellations', label: 'Cancellations', color: '#D97706' },
             ]}
           />
           <WeeklyTrendChart
             data={drillWeekly}
-            series={[{ key: 'spend', label: 'Weekly Spend (₹)', color: '#dc2626' }]}
+            series={[{ key: 'spend', label: 'Weekly Spend (₹)', color: '#0F766E' }]}
           />
         </div>
         {drillCamp && (
-          <p className="mt-3 text-xs leading-relaxed text-slate-600">
-            <b>Bottleneck:</b>{' '}
+          <p className="mt-3 text-xs leading-relaxed text-[#57534E]">
+            <b className="text-[#141413]">Bottleneck:</b>{' '}
             {drillCamp.bottleneck
               ? `${drillCamp.bottleneck.stage} — ${pct(drillCamp.bottleneck.campaign_value)} vs portfolio ${pct(drillCamp.bottleneck.portfolio_value)}`
               : 'none material vs portfolio'}
-            . <b>Tasks:</b>{' '}
+            . <b className="text-[#141413]">Tasks:</b>{' '}
             {state.tasks
               .filter((t) => t.camp === drillCamp.id)
               .map((t) => `${t.title} [${t.status}]`)
@@ -235,6 +245,7 @@ export const CampaignsView: React.FC = () => {
           </p>
         )}
       </Card>
+      </div>
 
       {modalCampId !== undefined && (
         <CampaignFormModal
@@ -293,32 +304,32 @@ const CampaignFormModal: React.FC<{
         {!campId && (
           <>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Name</label>
+              <label className="mb-1 block text-xs font-medium text-[#57534E]">Name</label>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="min-h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                className={`${inputClass} min-h-10 w-full`}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Channel</label>
+              <label className="mb-1 block text-xs font-medium text-[#57534E]">Channel</label>
               <input
                 value={channel}
                 onChange={(e) => setChannel(e.target.value)}
                 placeholder="e.g. whatsapp_groups"
-                className="min-h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
+                className={`${inputClass} min-h-10 w-full`}
               />
             </div>
           </>
         )}
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Owner</label>
+          <label className="mb-1 block text-xs font-medium text-[#57534E]">Owner</label>
           <select
             value={owner}
             onChange={(e) => setOwner(e.target.value)}
-            className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+            className={`${inputClass} min-h-10 w-full`}
           >
             {owners.map((o) => (
               <option key={o} value={o}>
@@ -330,20 +341,25 @@ const CampaignFormModal: React.FC<{
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Planned budget (₹)</label>
-            <input
-              type="number"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 px-3 text-sm"
-            />
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Planned budget</label>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-[#8A847C]">
+                ₹
+              </span>
+              <input
+                type="number"
+                value={budget}
+                onChange={(e) => setBudget(e.target.value)}
+                className={`${inputClass} min-h-10 w-full pl-7 text-right tabular-nums`}
+              />
+            </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Status</label>
+            <label className="mb-1 block text-xs font-medium text-[#57534E]">Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as CampaignStatus)}
-              className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              className={`${inputClass} min-h-10 w-full`}
             >
               <option value="active">active</option>
               <option value="paused">paused</option>
@@ -353,27 +369,20 @@ const CampaignFormModal: React.FC<{
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Notes</label>
+          <label className="mb-1 block text-xs font-medium text-[#57534E]">Notes</label>
           <textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 p-3 text-sm"
+            className={`${inputClass} w-full`}
           />
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-11 rounded-lg border border-slate-200 px-4 text-sm font-medium"
-          >
+          <button type="button" onClick={onClose} className={btnSecondary}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className="min-h-11 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white hover:bg-blue-700"
-          >
+          <button type="submit" className={btnPrimary}>
             Save
           </button>
         </div>
